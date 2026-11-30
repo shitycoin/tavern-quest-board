@@ -10,7 +10,7 @@ time before it is claimed; after a claim, only after the deadline.
 - **Live realm:** https://onyx.testnets.gno.land/r/g1emhyuk6h4ylhjsclv2pplsckdt3548galjmfs7/quests
 - **Realm path:** `gno.land/r/g1emhyuk6h4ylhjsclv2pplsckdt3548galjmfs7/quests`
 - **Frontend:** https://shitycoin.github.io/tavern-quest-board/ (GitHub Pages; the board reads live from the Onyx RPC)
-- **Demo video:** `demo.mp4` in this repo (2:49, 1280x800) — post → claim → complete + escrow release, all live on the Onyx testnet. (YouTube link added after upload.)
+- **Demo video:** https://youtu.be/h1zjnElJzDU (2:49, 1280x800) — post → claim → complete + escrow release, all live on the Onyx testnet. Also in this repo as `demo.mp4`.
 - **Chain:** Onyx testnet (`onyx-1`), testnet only — no real funds.
 
 ## How it works
