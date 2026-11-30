@@ -1,0 +1,16 @@
+# Secrets & local-only state — NEVER commit these.
+keybase/
+.env
+*.key
+*.pem
+
+# Local toolchain / infra (not part of the repo).
+gno-src/
+rpc-proxy.log
+rpc-proxy.pid
+quests-deploy/
+
+# Build / deploy artefacts.
+node_modules/
+.vercel/
+dist/

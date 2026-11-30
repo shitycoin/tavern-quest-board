@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tavern Quest Board — Gno.land</title>
+<style>
+  :root {
+    --bg: #171310;
+    --bg2: #221b15;
+    --card: #2a211a;
+    --card2: #33291f;
+    --line: #4a3a28;
+    --ink: #f0e6d2;
+    --muted: #b8a888;
+    --gold: #d9a441;
+    --gold2: #f2c14e;
+    --green: #7fb069;
+    --red: #d1604d;
+    --blue: #6a9fc4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  a { color: var(--gold2); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { text-align: center; padding: 28px 0 8px; }
+  header .sigil {
+    width: 64px; height: 64px; margin: 0 auto 12px; display: block;
+  }
+  h1 { font-size: 2.1rem; letter-spacing: .5px; color: var(--gold2); }
+  .sub { color: var(--muted); font-style: italic; margin-top: 4px; }
+  .live {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.off { background: var(--red); box-shadow: none; }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin: 22px 0;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px; text-align: center;
+  }
+  .stat b { display: block; font-size: 1.6rem; color: var(--gold2); font-family: system-ui, sans-serif; }
+  .stat span { font-size: .8rem; color: var(--muted); font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+  h2 { font-size: 1.25rem; color: var(--gold); margin: 28px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .quest {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
+  }
+  .quest:hover { border-color: var(--gold); background: var(--card2); }
+  .quest .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .quest .title { font-weight: bold; font-size: 1.05rem; }
+  .quest .bounty { font-family: system-ui, sans-serif; color: var(--gold2); white-space: nowrap; }
+  .quest .meta { color: var(--muted); font-size: .85rem; margin-top: 4px; font-family: system-ui, sans-serif; }
+  .badge {
+    display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem;
+    padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .badge.open { background: #2c4630; color: #a8d5a2; }
+  .badge.claimed { background: #3d3a1e; color: #e8d27a; }
+  .badge.done { background: #23404f; color: #9cc8e8; }
+  .badge.cancelled, .badge.expired { background: #4a2620; color: #e8a49a; }
+  .detail {
+    background: var(--bg2); border: 1px solid var(--gold); border-radius: 10px;
+    padding: 16px 18px; margin: 10px 0 18px; white-space: pre-wrap; font-size: .95rem;
+  }
+  .detail:empty { display: none; }
+  .empty { color: var(--muted); font-style: italic; padding: 12px 0; }
+  .cmd {
+    background: #100d0a; border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .8rem; overflow-x: auto; white-space: pre; color: #d8cdb4;
+    margin: 8px 0;
+  }
+  button {
+    font-family: system-ui, sans-serif; cursor: pointer;
+    background: var(--gold); color: #1a140d; border: none; border-radius: 8px;
+    padding: 9px 16px; font-weight: 600; font-size: .9rem;
+  }
+  button:hover { background: var(--gold2); }
+  button.ghost { background: transparent; color: var(--gold2); border: 1px solid var(--gold); }
+  button.ghost:hover { background: #2a211a; }
+  form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea {
+    width: 100%; background: #100d0a; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--ink); padding: 10px 12px; font-size: .95rem; font-family: system-ui, sans-serif;
+  }
+  input:focus, textarea:focus { outline: 1px solid var(--gold); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 10px; font-family: system-ui, sans-serif; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; font-family: system-ui, sans-serif; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; color: var(--gold2); }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } form .row { grid-template-columns: 1fr; } h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="sigil" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="10" y="18" width="44" height="34" rx="6" fill="#d9a441"/>
+      <rect x="10" y="18" width="44" height="10" rx="5" fill="#f2c14e"/>
+      <path d="M54 24h4a8 8 0 0 1 0 16h-4" stroke="#d9a441" stroke-width="4" fill="none"/>
+      <circle cx="24" cy="38" r="3" fill="#171310"/><circle cx="34" cy="42" r="3" fill="#171310"/><circle cx="42" cy="36" r="3" fill="#171310"/>
+      <path d="M18 12c2-3 6-3 8 0M30 10c2-3 6-3 8 0M42 12c2-3 6-3 8 0" stroke="#f2c14e" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <h1>Tavern Quest Board</h1>
+    <p class="sub">Post a quest, lock a bounty in escrow, and let the tavern&rsquo;s hunters claim it.</p>
+    <div class="live"><span class="dot" id="liveDot"></span><span id="liveText">Connecting to Onyx testnet&hellip;</span></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="statQuests">&ndash;</b><span>Quests posted</span></div>
+    <div class="stat"><b id="statEscrow">&ndash;</b><span>ugnot in escrow</span></div>
+    <div class="stat"><b id="statDone">&ndash;</b><span>Completed</span></div>
+  </div>
+
+  <h2>The board</h2>
+  <div id="board"><p class="empty">Loading the board from the chain&hellip;</p></div>
+  <div class="detail" id="detail"></div>
+
+  <h2>Post a quest</h2>
+  <p class="note">Quests live on-chain in the realm — posting needs a signed transaction. Fill in the form, copy the <code>gnokey</code> command, and run it from your terminal.</p>
+  <form id="postForm" onsubmit="return false;">
+    <label for="fTitle">Quest title</label>
+    <input id="fTitle" maxlength="100" value="Fix the tavern sign">
+    <label for="fDesc">Description</label>
+    <textarea id="fDesc" rows="2" maxlength="1000">Repaint the sign above the door</textarea>
+    <div class="row">
+      <div>
+        <label for="fBounty">Bounty (ugnot — min 1000, 1 GNOT = 1,000,000 ugnot)</label>
+        <input id="fBounty" type="number" min="1000" step="1" value="5000000">
+      </div>
+      <div>
+        <label for="fDays">Deadline (days, 1&ndash;365)</label>
+        <input id="fDays" type="number" min="1" max="365" step="1" value="7">
+      </div>
+    </div>
+  </form>
+  <div class="cmd" id="postCmd"></div>
+  <button id="copyPost">Copy post command</button>
+
+  <h2>Claim &amp; complete</h2>
+  <p class="note">Anyone except the poster can claim an open quest. Only the poster can confirm completion — the escrow then releases to the claimer.</p>
+  <div class="cmd" id="claimCmd"></div>
+  <div class="links">
+    <button class="ghost" id="copyClaim">Copy claim command (#1)</button>
+    <button class="ghost" id="copyComplete">Copy complete command (#1)</button>
+  </div>
+
+  <h2>On-chain</h2>
+  <p class="note">Realm: <code id="realmPath"></code></p>
+  <p class="note">Package address: <code>g1vf4a48gty6t6xj56dzp2pvuvfkpgcyp5lfh06x</code> &middot; Chain: Onyx testnet (<code>onyx-1</code>) &middot; Testnet only, no real funds.</p>
+  <div class="links">
+    <a href="#" id="gnowebLink" target="_blank" rel="noopener"><button class="ghost" type="button">View on gnoweb</button></a>
+    <button class="ghost" id="refreshBtn" type="button">Refresh board</button>
+  </div>
+
+  <footer>
+    Built for the Gnome Tavern Hackathon (DoraHacks &times; Gno.land). The board state above is read live from the Onyx testnet RPC — no server, no database, the realm is the source of truth.
+  </footer>
+</div>
+
+<script>
+const REALM = "gno.land/r/g1emhyuk6h4ylhjsclv2pplsckdt3548galjmfs7/quests";
+const RPC = "https://rpc.onyx.testnets.gno.land:443/";
+const GNOWEB = "https://onyx.testnets.gno.land/r/g1emhyuk6h4ylhjsclv2pplsckdt3548galjmfs7/quests";
+document.getElementById("realmPath").textContent = REALM;
+document.getElementById("gnowebLink").href = GNOWEB;
+
+function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
+async function abci(path, data) {
+  const res = await fetch(RPC, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query",
+      params: { path, data: b64(data), height: "0", prove: false } })
+  });
+  const j = await res.json();
+  const raw = j.result && j.result.response && j.result.response.ResponseBase;
+  if (!raw || !raw.Data) throw new Error("empty query result");
+  // base64 -> UTF-8 (atob alone would mangle multi-byte chars like — and 🍺)
+  const bytes = Uint8Array.from(atob(raw.Data), c => c.charCodeAt(0));
+  const txt = new TextDecoder("utf-8").decode(bytes);
+  const log = raw.Log || "";
+  if (log.indexOf("Error") !== -1) throw new Error(log.slice(0, 200));
+  return txt;
+}
+async function qrender(sub) { return abci("vm/qrender", REALM + ":" + sub); }
+async function qeval(expr) { return abci("vm/qeval", REALM + "." + expr); }
+function parseNum(s) { const m = /\((-?\d+)/.exec(s || ""); return m ? parseInt(m[1], 10) : null; }
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function parseBoard(md) {
+  const quests = [];
+  const re = /^-\s*\[#(\d+)\]\(:\d+\)\s*\*\*(.+?)\*\*\s*[—–-]\s*(\w+)\s*[—–-]\s*(\d+)ugnot\s*[—–-]\s*by\s+(\S+)/gm;
+  let m;
+  while ((m = re.exec(md)) !== null) {
+    quests.push({ id: +m[1], title: m[2], status: m[3], bounty: +m[4], poster: m[5] });
+  }
+  return quests;
+}
+
+let selectedId = null;
+function renderBoard(quests) {
+  const el = document.getElementById("board");
+  if (!quests.length) {
+    el.innerHTML = '<p class="empty">No quests yet — be the first to post one.</p>';
+    return;
+  }
+  el.innerHTML = quests.map(q =>
+    '<div class="quest" data-id="' + q.id + '">' +
+      '<div class="top"><span class="title">#' + q.id + ' ' + esc(q.title) + '</span>' +
+      '<span class="bounty">' + q.bounty.toLocaleString() + ' ugnot</span></div>' +
+      '<div class="meta"><span class="badge ' + q.status + '">' + q.status + '</span> &nbsp;by ' +
+      esc(q.poster.slice(0, 12)) + '&hellip;</div>' +
+    '</div>').join("");
+  el.querySelectorAll(".quest").forEach(n => n.addEventListener("click", () => showDetail(+n.dataset.id)));
+}
+
+async function showDetail(id) {
+  selectedId = id;
+  const d = document.getElementById("detail");
+  d.textContent = "Loading quest #" + id + "…";
+  try {
+    const md = await qrender(String(id));
+    d.textContent = md.replace(/\n\n---\n\n## How to play[\s\S]*$/, "").trim();
+  } catch (e) { d.textContent = "Could not load quest #" + id + " (" + e.message + ")"; }
+}
+
+function updateCmds() {
+  const t = document.getElementById("fTitle").value.replace(/"/g, '\\"') || "Quest title";
+  const d = document.getElementById("fDesc").value.replace(/"/g, '\\"') || "Description";
+  const b = Math.max(1000, parseInt(document.getElementById("fBounty").value || "1000", 10));
+  const days = Math.min(365, Math.max(1, parseInt(document.getElementById("fDays").value || "7", 10)));
+  const id = selectedId || 1;
+  document.getElementById("postCmd").textContent =
+    'gnokey maketx call tavern --pkgpath ' + REALM + ' --func PostQuest \\\n' +
+    '  --args "' + t + '" --args "' + d + '" --args ' + days + ' \\\n' +
+    '  --send ' + b + 'ugnot --gas-fee 3000000ugnot --gas-wanted 6000000 \\\n' +
+    '  --chainid onyx-1 --remote 127.0.0.1:26657 --broadcast';
+  document.getElementById("claimCmd").textContent =
+    'gnokey maketx call tavern --pkgpath ' + REALM + ' --func ClaimQuest --args ' + id + ' \\\n' +
+    '  --gas-fee 2000000ugnot --gas-wanted 6000000 --chainid onyx-1 --remote 127.0.0.1:26657 --broadcast\n' +
+    'gnokey maketx call tavern --pkgpath ' + REALM + ' --func CompleteQuest --args ' + id + ' \\\n' +
+    '  --gas-fee 2000000ugnot --gas-wanted 6000000 --chainid onyx-1 --remote 127.0.0.1:26657 --broadcast';
+}
+["fTitle", "fDesc", "fBounty", "fDays"].forEach(id =>
+  document.getElementById(id).addEventListener("input", updateCmds));
+
+async function copyText(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  try { await navigator.clipboard.writeText(txt); } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  const old = btn.textContent; btn.textContent = "Copied!"; setTimeout(() => btn.textContent = old, 1500);
+}
+document.getElementById("copyPost").addEventListener("click", e => copyText("postCmd", e.target));
+document.getElementById("copyClaim").addEventListener("click", e => {
+  const lines = document.getElementById("claimCmd").textContent.split("\n");
+  const cmd = lines.slice(0, 2).join("\n");
+  navigator.clipboard.writeText(cmd).catch(() => {});
+  const old = e.target.textContent; e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = old, 1500);
+});
+document.getElementById("copyComplete").addEventListener("click", e => {
+  const lines = document.getElementById("claimCmd").textContent.split("\n");
+  const cmd = lines.slice(2).join("\n");
+  navigator.clipboard.writeText(cmd).catch(() => {});
+  const old = e.target.textContent; e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = old, 1500);
+});
+
+async function refresh() {
+  const dot = document.getElementById("liveDot"), txt = document.getElementById("liveText");
+  try {
+    const [md, count, escrow] = await Promise.all([
+      qrender(""), qeval("QuestCount()"), qeval("Escrowed()")
+    ]);
+    const quests = parseBoard(md);
+    document.getElementById("statQuests").textContent = parseNum(count) ?? quests.length;
+    document.getElementById("statEscrow").textContent = (parseNum(escrow) ?? 0).toLocaleString();
+    document.getElementById("statDone").textContent = quests.filter(q => q.status === "done").length;
+    renderBoard(quests);
+    dot.classList.remove("off");
+    txt.textContent = "Live — Onyx testnet, " + quests.length + " quest" + (quests.length === 1 ? "" : "s") + " on the board";
+    updateCmds();
+  } catch (e) {
+    dot.classList.add("off");
+    txt.textContent = "Chain unreachable — showing the gnoweb link instead";
+    document.getElementById("board").innerHTML =
+      '<p class="empty">Could not reach the Onyx RPC from this browser (' + esc(e.message.slice(0, 80)) + '). ' +
+      'The board is still live on gnoweb — open it there.</p>';
+  }
+}
+document.getElementById("refreshBtn").addEventListener("click", refresh);
+setInterval(refresh, 20000); // keep the board fresh while it is open
+updateCmds();
+refresh();
+</script>
+</body>
+</html>
